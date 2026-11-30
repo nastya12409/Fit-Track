@@ -44,6 +44,7 @@ dependencies {
     // Room — локальна база даних (кеш для offline-first)
     implementation("androidx.room:room-runtime:2.8.5")
     implementation("androidx.room:room-ktx:2.8.5")
+
     ksp("androidx.room:room-compiler:2.8.5")
     // Compose (BOM керує версіями compose-бібліотек)
     implementation(platform(libs.androidx.compose.bom))

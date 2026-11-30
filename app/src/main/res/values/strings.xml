@@ -59,4 +59,38 @@
     <string name="cat_training">Вправи</string>
     <string name="cat_nutrition">Харчування</string>
     <string name="cat_recovery">Відновлення</string>
+    <!-- Тренування -->
+    <string name="workout_title">Тренування</string>
+    <string name="workout_today">Сьогодні: %1$s</string>
+    <string name="workout_type">Тип тренування</string>
+    <string name="workout_duration">Тривалість, хв</string>
+    <string name="workout_notes">Нотатки (необов\'язково)</string>
+    <string name="workout_add">Додати тренування</string>
+    <string name="workout_error_duration">Введіть тривалість у хвилинах (напр. 45)</string>
+    <string name="workout_stats">Статистика</string>
+    <string name="workout_stats_line">Тренувань: %1$d • Загалом: %2$d хв • У середньому: %3$d хв</string>
+    <string name="workout_history">Історія тренувань</string>
+    <string name="workout_empty">Ще немає тренувань — додайте перше</string>
+    <string name="workout_line">%1$s • %2$d хв</string>
+    <string name="workout_delete">Видалити</string>
+    <string name="type_gym">Зал</string>
+    <string name="type_running">Біг</string>
+    <string name="type_swimming">Плавання</string>
+    <string name="type_yoga">Йога</string>
+    <string name="type_home">Домашнє тренування</string>
+    <string name="type_walking">Ходьба</string>
+    <string name="articles_subtitle">Корисні статті та поради</string>
+    <!-- Звички -->
+    <string name="habits_title">Звички</string>
+    <string name="habits_today">Сьогодні: %1$s</string>
+    <string name="habits_add_field">Назва звички</string>
+    <string name="habits_add">Додати звичку</string>
+    <string name="habits_error_name">Введіть назву звички</string>
+    <string name="habits_stats">Статистика</string>
+    <string name="habits_stats_line">Сьогодні відмічено: %1$d з %2$d • Всього відміток: %3$d</string>
+    <string name="habits_heading">Мої звички</string>
+    <string name="habits_empty">Ще немає звичок — додайте першу</string>
+    <string name="habit_stats_line">Всього: %1$d разів • Строк: %2$d днів</string>
+    <string name="habit_delete">Видалити</string>
+    <string name="home_subtitle">Твій персональний трекер здоров\'я</string>
 </resources>

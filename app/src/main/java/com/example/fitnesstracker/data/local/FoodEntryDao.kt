@@ -12,7 +12,7 @@ interface FoodEntryDao {
     @Query("SELECT * FROM food_entries WHERE date = :date ORDER BY id")
     fun getByDate(date: String): Flow<List<FoodEntry>>
 
-    // Новий запис (id згенерує Room)
+    // Новий запис
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entry: FoodEntry)
 

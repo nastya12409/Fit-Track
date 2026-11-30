@@ -3,27 +3,23 @@ package com.example.fitnesstracker
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.example.fitnesstracker.ui.theme.FitSlate
 import org.koin.androidx.compose.koinViewModel
 
 // Екран «Заміри»: форма + прогрес проти попереднього запису + список
@@ -34,55 +30,31 @@ fun MeasurementsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ScreenScaffold(
+        emoji = "📏",
+        title = stringResource(R.string.measure_title),
+        subtitle = stringResource(R.string.measure_today, uiState.date),
+        accent = FitSlate,
+        onBack = { navController.popBackStack() }
     ) {
-        // Кнопка «Назад» на попередній екран
-        Button(onClick = { navController.popBackStack() }) {
-            Text(stringResource(R.string.back))
-        }
-
-        // Заголовок і дата
-        Text(
-            text = stringResource(R.string.measure_title),
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Text(
-            text = stringResource(R.string.measure_today, uiState.date),
-            fontSize = 14.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        // --- Форма додавання запису ---
+        // Форма додавання запису
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
+            AppField(
                 value = uiState.weight,
                 onValueChange = viewModel::onWeightChange,
-                label = { Text(stringResource(R.string.measure_weight)) },
-                singleLine = true,
+                label = stringResource(R.string.measure_weight),
                 modifier = Modifier.weight(1f)
             )
-            OutlinedTextField(
+            AppField(
                 value = uiState.waist,
                 onValueChange = viewModel::onWaistChange,
-                label = { Text(stringResource(R.string.measure_waist)) },
-                singleLine = true,
+                label = stringResource(R.string.measure_waist),
                 modifier = Modifier.weight(1f)
             )
-            OutlinedTextField(
+            AppField(
                 value = uiState.hips,
                 onValueChange = viewModel::onHipsChange,
-                label = { Text(stringResource(R.string.measure_hips)) },
-                singleLine = true,
+                label = stringResource(R.string.measure_hips),
                 modifier = Modifier.weight(1f)
             )
         }
@@ -96,54 +68,36 @@ fun MeasurementsScreen(
             )
         }
 
-        Button(
-            onClick = viewModel::addEntry,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(stringResource(R.string.measure_add))
-        }
+        AccentButton(
+            text = stringResource(R.string.measure_add),
+            accent = FitSlate,
+            onClick = viewModel::addEntry
+        )
 
-        // --- Прогрес проти попереднього запису ---
-        Card(
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant
-            ),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(12.dp)) {
+        //  Прогрес проти попереднього запису
+        StatsCard(accent = FitSlate, title = stringResource(R.string.measure_progress)) {
+            val deltas = uiState.deltas
+            if (deltas == null) {
                 Text(
-                    text = stringResource(R.string.measure_progress),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp
+                    text = stringResource(R.string.measure_progress_first),
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                val deltas = uiState.deltas
-                if (deltas == null) {
-                    // Ще один запис — і буде з чим порівняти
-                    Text(
-                        text = stringResource(R.string.measure_progress_first),
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    Text(
-                        text = stringResource(
-                            R.string.measure_progress_line,
-                            deltas.first,
-                            deltas.second,
-                            deltas.third
-                        ),
-                        fontSize = 14.sp
-                    )
-                }
+            } else {
+                Text(
+                    text = stringResource(
+                        R.string.measure_progress_line,
+                        deltas.first,
+                        deltas.second,
+                        deltas.third
+                    ),
+                    fontSize = 14.sp
+                )
             }
         }
 
-        // --- Список записів ---
-        Text(
-            text = stringResource(R.string.measure_entries),
-            fontWeight = FontWeight.Bold,
-            fontSize = 16.sp
-        )
+        //  Список записів
+        SectionTitle(stringResource(R.string.measure_entries), FitSlate)
 
         if (uiState.entries.isEmpty()) {
             Text(
@@ -153,7 +107,7 @@ fun MeasurementsScreen(
             )
         } else {
             uiState.entries.forEach { entry ->
-                Card(modifier = Modifier.fillMaxWidth()) {
+                AppCard {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -177,7 +131,10 @@ fun MeasurementsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        TextButton(onClick = { viewModel.deleteEntry(entry.id) }) {
+                        TextButton(
+                            onClick = { viewModel.deleteEntry(entry.id) },
+                            colors = ButtonDefaults.textButtonColors(contentColor = FitSlate)
+                        ) {
                             Text(stringResource(R.string.measure_delete))
                         }
                     }
