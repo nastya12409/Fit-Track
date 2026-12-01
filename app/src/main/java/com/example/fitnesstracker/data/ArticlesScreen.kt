@@ -1,231 +1,220 @@
 package com.example.fitnesstracker
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavController
-import com.example.fitnesstracker.ui.theme.FitBlue
+import com.example.fitnesstracker.data.local.Article
+import com.example.fitnesstracker.ui.FEATURED_ARTICLE_ID
+import com.example.fitnesstracker.ui.categoryName
+import com.example.fitnesstracker.ui.categoryStyle
+import com.example.fitnesstracker.ui.components.BackHeader
+import com.example.fitnesstracker.ui.components.EmptyState
+import com.example.fitnesstracker.ui.components.FilterChips
+import com.example.fitnesstracker.ui.components.FitCard
+import com.example.fitnesstracker.ui.components.IconBadge
+import com.example.fitnesstracker.ui.components.SearchField
+import com.example.fitnesstracker.ui.readingMinutes
+import com.example.fitnesstracker.ui.theme.FitColors
 import org.koin.androidx.compose.koinViewModel
 
-// Назва категорії статті з ресурсів (рядки — у strings.xml, правило рев'юера)
-@Composable
-private fun categoryLabel(category: String): String = when (category) {
-    ArticleCategory.TRAINING.name -> stringResource(R.string.cat_training)
-    ArticleCategory.NUTRITION.name -> stringResource(R.string.cat_nutrition)
-    ArticleCategory.RECOVERY.name -> stringResource(R.string.cat_recovery)
-    else -> category
-}
-
-// Екран «Матеріали про спорт»: фільтр категорій + форма + список статей
+// Екран «Статті»: пошук, фільтр категорій, виділена стаття та список
 @Composable
 fun ArticlesScreen(
     navController: NavController,
     viewModel: ArticleViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var query by rememberSaveable { mutableStateOf("") }
 
-    ScreenScaffold(
-        emoji = "📖",
-        title = stringResource(R.string.articles_title),
-        subtitle = stringResource(R.string.articles_subtitle),
-        accent = FitBlue,
-        onBack = { navController.popBackStack() }
+    val search = query.trim()
+    val found = uiState.visibleArticles.filter {
+        it.title.contains(search, ignoreCase = true) ||
+            it.content.contains(search, ignoreCase = true)
+    }
+    // Під час пошуку виділеної статті немає — лише звичайний список
+    val featured = if (search.isEmpty()) {
+        found.firstOrNull { it.id == FEATURED_ARTICLE_ID } ?: found.firstOrNull()
+    } else {
+        null
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Фільтр за категоріями: «Усі» + 3 категорії
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.horizontalScroll(rememberScrollState())
+        BackHeader(
+            title = stringResource(R.string.articles_heading),
+            onBack = dropUnlessResumed { navController.popBackStack() }
         ) {
-            FilterChip(
-                selected = uiState.filter == null,
-                onClick = { viewModel.onFilterChange(null) },
-                label = { Text(stringResource(R.string.articles_filter_all)) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = FitBlue.copy(alpha = 0.15f),
-                    selectedLabelColor = FitBlue
+            FilledIconButton(
+                onClick = dropUnlessResumed { navController.navigate("article_new") },
+                modifier = Modifier.size(44.dp),
+                shape = MaterialTheme.shapes.medium,
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.primary
                 )
-            )
-            ArticleCategory.entries.forEach { category ->
-                FilterChip(
-                    selected = uiState.filter == category,
-                    onClick = { viewModel.onFilterChange(category) },
-                    label = { Text(categoryLabel(category.name)) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = FitBlue.copy(alpha = 0.15f),
-                        selectedLabelColor = FitBlue
-                    )
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_ft_plus),
+                    contentDescription = stringResource(R.string.articles_write),
+                    modifier = Modifier.size(22.dp)
                 )
             }
         }
 
-        //  Форма додавання статті
-        AppField(
-            value = uiState.title,
-            onValueChange = viewModel::onTitleChange,
-            label = stringResource(R.string.articles_title_field),
-            modifier = Modifier.fillMaxWidth()
+        SearchField(query, { query = it }, stringResource(R.string.articles_search))
+
+        FilterChips(
+            options = listOf<ArticleCategory?>(null) + ArticleCategory.entries,
+            selected = uiState.filter,
+            label = {
+                if (it == null) stringResource(R.string.filter_all) else categoryName(it.name)
+            },
+            onSelect = viewModel::onFilterChange
         )
-        Text(
-            text = stringResource(R.string.articles_category),
-            fontSize = 14.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.horizontalScroll(rememberScrollState())
-        ) {
-            ArticleCategory.entries.forEach { category ->
-                FilterChip(
-                    selected = uiState.category == category,
-                    onClick = { viewModel.onCategoryChange(category) },
-                    label = { Text(categoryLabel(category.name)) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = FitBlue.copy(alpha = 0.15f),
-                        selectedLabelColor = FitBlue
-                    )
-                )
+
+        if (found.isEmpty()) {
+            val (title, hint) = when {
+                uiState.articles.isEmpty() ->
+                    R.string.articles_empty to R.string.articles_empty_hint
+                search.isNotEmpty() ->
+                    R.string.home_search_empty to R.string.home_search_empty_hint
+                else ->
+                    R.string.articles_empty_filter to R.string.articles_empty_filter_hint
             }
-        }
-        AppField(
-            value = uiState.content,
-            onValueChange = viewModel::onContentChange,
-            label = stringResource(R.string.articles_content_field),
-            singleLine = false,
-            minLines = 4,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        // Повідомлення про помилку валідації
-        uiState.errorRes?.let { res ->
-            Text(
-                text = stringResource(res),
-                color = MaterialTheme.colorScheme.error,
-                fontSize = 14.sp
-            )
-        }
-
-        AccentButton(
-            text = stringResource(R.string.articles_save),
-            accent = FitBlue,
-            onClick = viewModel::addArticle
-        )
-
-        //  Список статей
-        SectionTitle(stringResource(R.string.articles_heading), FitBlue)
-
-        if (uiState.visibleArticles.isEmpty()) {
-            Text(
-                text = stringResource(
-                    if (uiState.filter == null) R.string.articles_empty
-                    else R.string.articles_empty_filter
-                ),
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            EmptyState(title = stringResource(title), hint = stringResource(hint))
         } else {
-            uiState.visibleArticles.forEach { article ->
-                AppCard {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { navController.navigate("article/${article.id}") }
-                            .padding(horizontal = 12.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = article.title,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp
-                            )
-                            Text(
-                                text = categoryLabel(article.category),
-                                fontSize = 12.sp,
-                                color = FitBlue
-                            )
-                        }
-                        Text(
-                            text = "›",
-                            fontSize = 28.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+            val open = { article: Article -> navController.navigate("article/${article.id}") }
+            if (featured != null) FeaturedCard(featured) { open(featured) }
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                found.filter { it.id != featured?.id }.forEach { article ->
+                    ArticleRow(article) { open(article) }
                 }
             }
         }
     }
 }
 
-// Екран читання однієї статті
 @Composable
-fun ArticleDetailScreen(
-    articleId: Int,
-    navController: NavController,
-    viewModel: ArticleViewModel = koinViewModel()
-) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    // Шукаємо статтю за id у списку
-    val article = uiState.articles.firstOrNull { it.id == articleId }
+private fun FeaturedCard(article: Article, onClick: () -> Unit) {
+    val style = categoryStyle(article.category)
 
-    if (article == null) {
-        // Якщо не знайшли — показуємо повідомлення
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.article_not_found), fontSize = 18.sp)
-            Button(onClick = { navController.popBackStack() }) {
-                Text(stringResource(R.string.back))
-            }
-        }
-    } else {
-        ScreenScaffold(
-            emoji = "📖",
-            title = article.title,
-            subtitle = categoryLabel(article.category),
-            accent = FitBlue,
-            onBack = { navController.popBackStack() }
+    FitCard(shape = MaterialTheme.shapes.extraLarge, onClick = onClick) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(150.dp)
+                .background(FitColors.FeaturedBackground),
+            contentAlignment = Alignment.Center
         ) {
-            // Повний текст статті
-            AppCard {
-                Text(
-                    text = article.content,
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp,
-                    modifier = Modifier.padding(16.dp)
-                )
-            }
+            Icon(
+                painter = painterResource(style.icon),
+                contentDescription = null,
+                tint = FitColors.FeaturedIcon,
+                modifier = Modifier.size(72.dp)
+            )
+            Text(
+                text = stringResource(R.string.articles_featured),
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.ExtraBold,
+                color = FitColors.FeaturedBackground,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(14.dp)
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp))
+                    .padding(horizontal = 10.dp, vertical = 5.dp)
+            )
+        }
+        Column(
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = stringResource(
+                    R.string.article_meta,
+                    categoryName(article.category),
+                    readingMinutes(article.content)
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Bold,
+                color = style.tint
+            )
+            Text(
+                text = article.title,
+                style = MaterialTheme.typography.titleLarge,
+                lineHeight = 24.sp
+            )
+        }
+    }
+}
 
-            // Видалення статті
-            Button(
-                onClick = {
-                    viewModel.deleteArticle(article.id)
-                    navController.popBackStack() // повертаємось до списку
-                },
-                modifier = Modifier.fillMaxWidth(),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error
-                )
+@Composable
+private fun ArticleRow(article: Article, onClick: () -> Unit) {
+    val style = categoryStyle(article.category)
+
+    FitCard(onClick = onClick) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            IconBadge(
+                icon = style.icon, tint = style.tint, container = style.container,
+                size = 56.dp, iconSize = 24.dp, corner = 14.dp
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(stringResource(R.string.articles_delete))
+                Text(
+                    text = article.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    lineHeight = 20.sp
+                )
+                Text(
+                    text = stringResource(
+                        R.string.article_meta_short,
+                        categoryName(article.category),
+                        readingMinutes(article.content)
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

@@ -4,17 +4,31 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnesstracker.data.local.FoodEntry
 import com.example.fitnesstracker.domain.FoodRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
 // Сьогоднішня дата у форматі «25.11.2026» — ключ дня для записів
 private fun today(): String =
     SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())
+
+// Сусідній день у тому самому форматі
+private fun shiftDay(date: String, days: Int): String {
+    val format = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+    val calendar = Calendar.getInstance()
+    calendar.time = format.parse(date) ?: Date()
+    calendar.add(Calendar.DAY_OF_YEAR, days)
+    return format.format(calendar.time)
+}
+
+// Порція води для швидкої кнопки
+const val WATER_PORTION_ML = 250
 
 // Стан екрана «Щоденник харчування»
 data class FoodUiState(
@@ -38,6 +52,9 @@ data class FoodUiState(
     val totalCarbs: Int get() = entries.sumOf { it.carbs }
     val totalWater: Int get() = entries.sumOf { it.water }
     val totalSugar: Int get() = entries.sumOf { it.sugar }
+
+    val isToday: Boolean get() = date == today()
+    val isYesterday: Boolean get() = date == shiftDay(today(), -1)
 }
 
 //  форма + запис у Room + підписка на записи дня
@@ -48,13 +65,49 @@ class FoodViewModel(
     private val _uiState = MutableStateFlow(FoodUiState())
     val uiState: StateFlow<FoodUiState> = _uiState.asStateFlow()
 
+    // Підписка на записи вибраного дня; одночасно активна лише одна
+    private var entriesJob: Job? = null
+
     init {
-        // Підписка на записи сьогоднішнього дня:
-        // додавання/видалення в Room самотужки оновить екран
-        viewModelScope.launch {
-            repository.observeByDate(_uiState.value.date).collect { entries ->
+        observeEntries(_uiState.value.date)
+    }
+
+    // Додавання/видалення в Room самотужки оновить екран
+    private fun observeEntries(date: String) {
+        entriesJob?.cancel()
+        entriesJob = viewModelScope.launch {
+            repository.observeByDate(date).collect { entries ->
                 _uiState.value = _uiState.value.copy(entries = entries)
             }
+        }
+    }
+
+    // Перемикання дня
+    fun previousDay() = showDay(shiftDay(_uiState.value.date, -1))
+
+    fun nextDay() {
+        // Далі за сьогодні не гортаємо
+        if (!_uiState.value.isToday) showDay(shiftDay(_uiState.value.date, 1))
+    }
+
+    private fun showDay(date: String) {
+        if (date == _uiState.value.date) return
+        // Старі записи прибираємо одразу, щоб не показати їх під новою датою
+        _uiState.value = _uiState.value.copy(date = date, entries = emptyList(), errorRes = null)
+        observeEntries(date)
+    }
+
+    // Швидке додавання порції води: окремий запис без калорій, форму не чіпає
+    fun addWater(name: String) {
+        val date = _uiState.value.date
+        viewModelScope.launch {
+            repository.add(
+                FoodEntry(
+                    date = date, name = name,
+                    calories = 0, proteins = 0, fats = 0, carbs = 0,
+                    water = WATER_PORTION_ML, sugar = 0
+                )
+            )
         }
     }
 
