@@ -27,13 +27,13 @@ class HomeViewModel(
     val uiState: StateFlow<ListUiState> = _uiState.asStateFlow()
 
     init {
-        // 1) Підписка на Room: дані з'являться навіть офлайн, з кешу
+        //  Підписка на Room: дані з'являться навіть офлайн, з кешу
         viewModelScope.launch {
             repository.observeItems().collect { items ->
                 _uiState.value = _uiState.value.copy(sections = items)
             }
         }
-        // 2) Оновлення з мережі при вході на екран
+        //  Оновлення з мережі при вході на екран
         viewModelScope.launch {
             val success = repository.refresh()
             _uiState.value = _uiState.value.copy(
@@ -43,7 +43,7 @@ class HomeViewModel(
         }
     }
 
-    // Дії користувача — методи ViewModel
+    // Дії користувача - методи ViewModel
     fun onSearchQueryChange(query: String) {
         _uiState.value = _uiState.value.copy(searchQuery = query)
     }
