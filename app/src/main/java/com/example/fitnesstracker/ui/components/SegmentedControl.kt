@@ -1,5 +1,6 @@
 package com.example.fitnesstracker.ui.components
 
+import com.example.fitnesstracker.ui.Tab
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

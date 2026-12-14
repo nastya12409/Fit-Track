@@ -1,5 +1,7 @@
-package com.example.fitnesstracker
-
+package com.example.fitnesstracker.ui.screens
+import com.example.fitnesstracker.R
+import com.example.fitnesstracker.ui.viewmodel.MeasurementsUiState
+import com.example.fitnesstracker.ui.viewmodel.MeasurementViewModel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth

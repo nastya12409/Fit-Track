@@ -12,7 +12,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.habitcoach"
+        applicationId = "com.example.fitnesstracker"
         minSdk = 27
         targetSdk = 37
         versionCode = 1

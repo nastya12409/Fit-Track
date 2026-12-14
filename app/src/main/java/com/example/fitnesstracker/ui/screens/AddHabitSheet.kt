@@ -1,5 +1,7 @@
-package com.example.fitnesstracker
-
+package com.example.fitnesstracker.ui.screens
+import com.example.fitnesstracker.R
+import com.example.fitnesstracker.ui.viewmodel.HabitsUiState
+import com.example.fitnesstracker.ui.viewmodel.HabitViewModel
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

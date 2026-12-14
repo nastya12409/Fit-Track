@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Трекер звичок</string>
+    <string name="app_name">FitTrack</string>
     <!-- Заміри -->
     <string name="measure_title">Заміри</string>
     <string name="measure_weight">Вага</string>

@@ -1,5 +1,6 @@
-package com.example.fitnesstracker
-
+package com.example.fitnesstracker.ui.viewmodel
+import com.example.fitnesstracker.ArticleCategory
+import com.example.fitnesstracker.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnesstracker.data.local.Article

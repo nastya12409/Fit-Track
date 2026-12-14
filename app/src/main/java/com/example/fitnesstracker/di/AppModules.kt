@@ -1,12 +1,12 @@
 package com.example.fitnesstracker.di
 
+import com.example.fitnesstracker.ui.viewmodel.WorkoutViewModel
+import com.example.fitnesstracker.ui.viewmodel.MeasurementViewModel
+import com.example.fitnesstracker.ui.viewmodel.HabitViewModel
+import com.example.fitnesstracker.ui.viewmodel.FoodViewModel
+import com.example.fitnesstracker.ui.viewmodel.ArticleViewModel
+import com.example.fitnesstracker.ui.viewmodel.HomeViewModel
 import androidx.room.Room
-import com.example.fitnesstracker.ArticleViewModel
-import com.example.fitnesstracker.FoodViewModel
-import com.example.fitnesstracker.HabitViewModel
-import com.example.fitnesstracker.HomeViewModel
-import com.example.fitnesstracker.MeasurementViewModel
-import com.example.fitnesstracker.WorkoutViewModel
 import com.example.fitnesstracker.data.ArticleRepositoryImpl
 import com.example.fitnesstracker.data.FoodRepositoryImpl
 import com.example.fitnesstracker.data.HabitRepositoryImpl

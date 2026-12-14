@@ -1,5 +1,7 @@
-package com.example.fitnesstracker
-
+package com.example.fitnesstracker.ui.screens
+import com.example.fitnesstracker.R
+import com.example.fitnesstracker.ui.viewmodel.FoodUiState
+import com.example.fitnesstracker.ui.viewmodel.FoodViewModel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement

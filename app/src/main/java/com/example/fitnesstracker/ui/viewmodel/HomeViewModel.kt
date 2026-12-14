@@ -1,5 +1,5 @@
-package com.example.fitnesstracker
-
+package com.example.fitnesstracker.ui.viewmodel
+import com.example.fitnesstracker.MenuSection
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.fitnesstracker.domain.SectionRepository
@@ -16,7 +16,7 @@ data class ListUiState(
     val syncError: Boolean = false   // true = не вдалося оновити з мережі
 )
 
-// Клас ViewModel: «мозг» екрана
+// Клас ViewModel: «мозок» екрана
 class HomeViewModel(
     private val repository: SectionRepository   // отримуємо з Koin, без налаштувань за замовчуванням
 ) : ViewModel() {

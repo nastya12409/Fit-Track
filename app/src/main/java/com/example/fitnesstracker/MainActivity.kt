@@ -1,5 +1,13 @@
 package com.example.fitnesstracker
 
+import com.example.fitnesstracker.ui.screens.MeasurementsScreen
+import com.example.fitnesstracker.ui.screens.NewArticleScreen
+import com.example.fitnesstracker.ui.screens.HomeScreen
+import com.example.fitnesstracker.ui.screens.ArticleDetailScreen
+import com.example.fitnesstracker.ui.screens.WorkoutScreen
+import com.example.fitnesstracker.ui.screens.HabitScreen
+import com.example.fitnesstracker.ui.screens.FoodScreen
+import com.example.fitnesstracker.ui.screens.ArticlesScreen
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -21,7 +29,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.fitnesstracker.ui.FitNavigationBar
 import com.example.fitnesstracker.ui.Tab
-import com.example.fitnesstracker.ui.theme.MyApplicationTheme
+import com.example.fitnesstracker.ui.theme.FitTrackTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,7 +40,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         )
         setContent {
-            MyApplicationTheme {
+            FitTrackTheme {
                 FitTrackRoot()
             }
         }

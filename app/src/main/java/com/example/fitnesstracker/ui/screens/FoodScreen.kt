@@ -1,5 +1,8 @@
-package com.example.fitnesstracker
-
+package com.example.fitnesstracker.ui.screens
+import com.example.fitnesstracker.R
+import com.example.fitnesstracker.ui.viewmodel.FoodUiState
+import com.example.fitnesstracker.ui.viewmodel.WATER_PORTION_ML
+import com.example.fitnesstracker.ui.viewmodel.FoodViewModel
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement

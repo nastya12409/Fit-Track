@@ -1,6 +1,7 @@
-package com.example.fitnesstracker
+package com.example.fitnesstracker.ui.viewmodel
+import com.example.fitnesstracker.R
 import com.example.fitnesstracker.data.local.Habit
-import com.example.fitnesstracker.data.local.HabitMark   // ← вот эту строку добавь
+import com.example.fitnesstracker.data.local.HabitMark
 import com.example.fitnesstracker.domain.HabitRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

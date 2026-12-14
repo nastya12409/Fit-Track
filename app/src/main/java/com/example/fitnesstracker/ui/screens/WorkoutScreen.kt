@@ -1,5 +1,7 @@
-package com.example.fitnesstracker
-
+package com.example.fitnesstracker.ui.screens
+import com.example.fitnesstracker.R
+import com.example.fitnesstracker.WorkoutType
+import com.example.fitnesstracker.ui.viewmodel.WorkoutViewModel
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable

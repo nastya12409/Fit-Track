@@ -1,5 +1,7 @@
-package com.example.fitnesstracker
-
+package com.example.fitnesstracker.ui.screens
+import com.example.fitnesstracker.ArticleCategory
+import com.example.fitnesstracker.R
+import com.example.fitnesstracker.ui.viewmodel.ArticleViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

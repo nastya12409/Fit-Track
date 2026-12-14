@@ -1,5 +1,6 @@
 package com.example.fitnesstracker.data.local
 
+import com.example.fitnesstracker.ArticleCategory
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
